@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROSSI FAMILY // CLASSIFIED ARCHIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Serif+KR:wght@500;700&display=swap');
+
+    :root {
+      --bg-outer: #040406;
+      --bg-shell: #0a0b0f;
+      --bg-card: #12141c;
+      --bg-elevated: #1a1d28;
+      --accent: #e5a93c;
+      --accent-bright: #ffd37a;
+      --accent-soft: rgba(229, 169, 60, 0.14);
+      --accent-border: rgba(229, 169, 60, 0.38);
+      --accent-glow: rgba(229, 169, 60, 0.28);
+      --silver: #eef2f7;
+      --silver-muted: #949dab;
+    }
+
+    /* 살기 / 위기 각성 모드 (CRISIS / BLOODLUST OVERDRIVE) */
+    body.danger-mode {
+      --accent: #e63946;
+      --accent-bright: #ff7b86;
+      --accent-soft: rgba(230, 57, 70, 0.16);
+      --accent-border: rgba(230, 57, 70, 0.52);
+      --accent-glow: rgba(230, 57, 70, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--silver);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100svh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-luxury {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    /* 모바일 세로 컨테이너 (최대 폭 430px) */
+    .mobile-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100svh;
+      background: radial-gradient(circle at 50% 0%, #181c28 0%, #0b0d12 45%, #06070a 100%);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 95px rgba(0, 0, 0, 0.98);
+      transition: background 0.55s ease, box-shadow 0.55s ease;
+    }
+
+    body.danger-mode .mobile-shell {
+      background: radial-gradient(circle at 50% 0%, #2d0d14 0%, #0e0709 48%, #050305 100%);
+      box-shadow: 0 0 110px rgba(230, 57, 70, 0.25);
+    }
+
+    /* 시각 효과 캔버스 (빗방울 + 파티클 + 파동) */
+    #fx-canvas {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100svh;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding-bottom: 44px;
+    }
+
+    .text-accent {
+      color: var(--accent);
+      transition: color 0.45s ease;
+    }
+
+    .text-accent-bright {
+      color: var(--accent-bright);
+      transition: color 0.45s ease;
+    }
+
+    .bg-accent {
+      background-color: var(--accent);
+      transition: background-color 0.45s ease;
+    }
+
+    .bg-accent-soft {
+      background-color: var(--accent-soft);
+      transition: background-color 0.45s ease;
+    }
+
+    .border-accent {
+      border-color: var(--accent-border);
+      transition: border-color 0.45s ease;
+    }
+
+    /* 3D 홀로그램 도시에 카드 */
+    .holo-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.45s ease, box-shadow 0.45s ease;
+      border: 1px solid var(--accent-border);
+      background: linear-gradient(145deg, rgba(25, 29, 40, 0.94), rgba(11, 13, 19, 0.98));
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.88), 0 0 28px -8px var(--accent-glow);
+      overflow: hidden;
+    }
+
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.14) 0%, transparent 58%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .holo-card:hover .holo-sheen,
+    .holo-card.touching .holo-sheen {
+      opacity: 1;
+    }
+
+    /* BGM 이퀄라이저 */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      background-color: var(--accent);
+      border-radius: 2px;
+      height: 4px;
+      transition: background-color 0.45s ease;
+    }
+
+    .bgm-playing .eq-bar:nth-child(1) { animation: eqBar 0.65s infinite ease-in-out; }
+    .bgm-playing .eq-bar:nth-child(2) { animation: eqBar 0.46s infinite ease-in-out 0.15s; }
+    .bgm-playing .eq-bar:nth-child(3) { animation: eqBar 0.78s infinite ease-in-out 0.3s; }
+    .bgm-playing .eq-bar:nth-child(4) { animation: eqBar 0.54s infinite ease-in-out 0.2s; }
+
+    /* 화면 흔들림 & 위기 펄스 */
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .shake-effect {
+      animation: screenShake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(230, 57, 70, 0); }
+      50% { box-shadow: inset 0 0 38px rgba(230, 57, 70, 0.22); }
+    }
+
+    body.danger-mode .mobile-shell {
+      animation: dangerPulse 2.4s infinite ease-in-out;
+    }
+
+    /* 탭 전환 애니메이션 */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active {
+      display: block;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 아코디언 */
+    .plot-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease;
+      opacity: 0;
+    }
+
+    .plot-card.open .plot-body {
+      max-height: 480px;
+      opacity: 1;
+    }
+
+    .plot-card.open .plot-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* 타자기 커서 */
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .typing-cursor::after {
+      content: "▍";
+      color: var(--accent);
+      margin-left: 2px;
+      animation: blinkCursor 0.72s infinite;
+    }
+
+    /* 온보딩 게이트 전환 */
+    #onboarding-gate {
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #onboarding-gate.gate-unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="mobile-shell" id="app-shell">
+  <!-- 다층 캔버스: 빗방울 + 터치 파티클 + 파동 -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- =====================================================================
+       0. 시네마틱 인트로 & 유저 이름 보안 인증 게이트
+       ===================================================================== -->
+  <div id="onboarding-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-[#050609]/96 backdrop-blur-xl px-5">
+    <div class="w-full max-w-[390px] bg-gradient-to-b from-[#161a24] to-[#0c0e14] border border-accent rounded-3xl p-6 shadow-[0_0_65px_rgba(229,169,60,0.22)] relative overflow-hidden">
+      <div class="flex items-center justify-between text-[10px] tracking-[0.2em] text-accent font-bold mb-5">
+        <span>ROSSI FAMILY // AUTH-GATE</span>
+        <span class="px-2 py-0.5 rounded bg-accent-soft border border-accent">CLEARANCE: EXCEPTION-00</span>
+      </div>
+
+      <!-- 보안 인증 엠블럼 -->
+      <div id="auth-seal" class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#090a0e] border border-accent flex items-center justify-center shadow-[0_0_25px_rgba(229,169,60,0.25)] transition-transform duration-300">
+        <svg class="w-8 h-8 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 2L4 6v6c0 5.5 3.4 10.7 8 12 4.6-1.3 8-6.5 8-12V6l-8-4z" stroke-linejoin="round" />
+          <path d="M12 8v4m0 4h.01" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <h1 class="font-serif-luxury text-center text-[26px] font-bold text-white tracking-wide">
+        SECURITY <span class="italic text-accent">AUTHORIZATION</span>
+      </h1>
+      <p class="text-center text-[12.5px] text-[#949dab] mt-1.5 mb-5 leading-relaxed break-keep">
+        이탈리아 최대 마피아 조직 로시 패밀리의 보스 <strong class="text-white">로시(Rossi)</strong>를 휘두르는 유일한 인물, <strong class="text-accent">당신의 이름</strong>을 인증하고 권한을 부여받으세요.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="onboarding-name-input" class="block text-[11px] font-bold text-accent mb-1.5 tracking-wider">
+            유저 이름 입력 (권한 부여 대상)
+          </label>
+          <input
+            id="onboarding-name-input"
+            type="text"
+            maxlength="12"
+            placeholder="이름을 입력하세요 (예: 서연, 지훈)"
+            onkeydown="if(event.key==='Enter') completeAuthorization()"
+            class="w-full bg-[#08090d] border border-white/[0.15] focus:border-accent rounded-xl px-4 py-3 text-[15px] font-semibold text-white placeholder-[#5f6778] outline-none transition"
+          />
+          <p id="auth-error-msg" class="text-[11px] text-[#ff7b86] mt-1 hidden"></p>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10.5px] text-[#7c8494] mr-1">추천 이름:</span>
+          <button type="button" onclick="fillPresetName('서연')" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#1b1f2c] hover:border-accent border border-white/[0.08] text-[#eef2f7] transition">서연</button>
+          <button type="button" onclick="fillPresetName('이안')" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#1b1f2c] hover:border-accent border border-white/[0.08] text-[#949dab] transition">이안</button>
+          <button type="button" onclick="fillPresetName('유진')" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#1b1f2c] hover:border-accent border border-white/[0.08] text-[#949dab] transition">유진</button>
+        </div>
+
+        <button
+          type="button"
+          onclick="completeAuthorization()"
+          class="w-full mt-2 py-3.5 rounded-xl bg-accent hover:brightness-110 text-[#090a0e] font-extrabold text-[14px] tracking-wide shadow-[0_8px_24px_rgba(229,169,60,0.35)] active:scale-[0.98] transition flex items-center justify-center gap-2"
+        >
+          <span>보안 인증 및 권한 승인</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <p class="text-center text-[10.5px] text-[#687082] mt-4">
+        * 인증 완료 시 느와르 라운지 BGM 및 효과음이 활성화되며, 기밀 기록 해금 권한이 발급됩니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       메인 컨텐츠 레이어
+       ===================================================================== -->
+  <div class="content-layer">
+    <!-- 상단 컨트롤 헤더 -->
+    <header class="sticky top-0 z-30 flex items-center justify-between px-3.5 py-2.5 bg-[#0a0b0f]/88 backdrop-blur-md border-b border-white/[0.08]">
+      <div class="flex items-center gap-1.5">
+        <!-- BGM 토글 -->
+        <button id="bgm-btn" type="button" onclick="toggleBGM()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#151822] border border-white/[0.1] hover:border-accent text-[11px] font-bold text-[#eef2f7] transition">
+          <span class="flex items-end gap-[2px] h-3.5">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </span>
+          <span id="bgm-label">BGM OFF</span>
+        </button>
+
+        <!-- SFX 토글 -->
+        <button id="sfx-btn" type="button" onclick="toggleSFX()" class="px-2 py-1.5 rounded-lg bg-[#151822] border border-white/[0.1] text-[11px] text-accent font-bold transition">
+          SFX
+        </button>
+      </div>
+
+      <!-- 유저 이름 & 권한 상태 배지 -->
+      <button type="button" onclick="reopenAuthGate()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-accent-soft border border-accent text-[11px] font-semibold text-[#eef2f7] active:scale-95 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+        <span class="text-accent font-bold user-name-target">루시엘</span>
+        <span id="header-auth-badge" class="text-[9.5px] px-1.5 py-0.2 rounded bg-black/40 text-accent font-bold">AUTH</span>
+      </button>
+    </header>
+
+    <!-- 타이틀 & 살기(위기) 각성 모드 스위치 -->
+    <section class="px-5 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="top-track-indicator" class="text-[10px] font-bold tracking-[0.16em] text-accent uppercase">
+          TRACK: NOIR LOUNGE &amp; RAIN
+        </span>
+
+        <!-- 살기(위기) 각성 모드 스위치 -->
+        <div class="flex flex-col items-end shrink-0">
+          <button id="duality-toggle" type="button" onclick="toggleCrisisMode()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#151822] border border-accent text-[11px] font-bold text-accent shadow-sm active:scale-95 transition">
+            <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+            <span id="duality-label">평상시 · 여유 모드</span>
+          </button>
+          <span class="text-[9.5px] text-[#7e8798] mt-0.5 pr-1">누르면 바뀝니다</span>
+        </div>
+      </div>
+
+      <h1 class="font-serif-luxury text-[28px] font-bold tracking-tight text-white leading-none">
+        <span class="italic text-accent">Rossi</span> &amp; <span class="italic text-[#b8c4d8]">Luciel</span>
+      </h1>
+      <p class="text-[12px] text-[#949dab] mt-1.5 leading-relaxed break-keep">
+        세상 모두가 복종하는 로시 패밀리의 보스 <strong class="text-white">로시(28세)</strong>, 조직 <strong class="text-accent">루시엘(Luciel)</strong>, 그리고 로시를 휘두르는 유일한 인물 <strong class="text-white user-name-target">당신</strong>의 서사 · 플롯 · 기밀 아카이브.
+      </p>
+    </section>
+
+    <!-- 3D 홀로그램 도시에 카드 -->
+    <section class="px-5 mb-4">
+      <div id="hero-holo-card" class="holo-card rounded-2xl p-4 select-none cursor-pointer" onclick="cycleHeroQuote()">
+        <div class="holo-sheen"></div>
+
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-accent-soft border border-accent text-[10px] font-bold text-accent mb-1.5">
+              <span id="card-status-badge">ROSSI FAMILY BOSS · 28세</span>
+            </div>
+            <h2 class="text-[21px] font-bold text-white flex items-center gap-2">
+              <span>로시</span>
+              <span class="font-serif-luxury italic text-[17px] font-normal text-accent">Rossi</span>
+            </h2>
+            <p class="text-[11.5px] text-[#949dab]">은빛 백발 · 호박색 눈동자 · 검은 가죽 장갑</p>
+          </div>
+
+          <!-- 로시 패밀리 문장 SVG -->
+          <div class="w-12 h-12 rounded-xl bg-[#090a0e]/90 border border-accent flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3 17l3-9 6 5 6-5 3 9H3z" stroke-linejoin="round" />
+              <path d="M4 20h16" stroke-linecap="round" />
+              <circle cx="12" cy="5" r="1.3" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-[#08090d]/92 border border-white/[0.08] rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-[10px] text-[#949dab] mb-1">
+            <span id="hero-mood-text" class="text-accent font-semibold">● 여유로운 미소 (터치해 대사 변경)</span>
+            <span class="font-bold">TAP ↻</span>
+          </div>
+          <p id="hero-quote-text" class="text-[13.5px] text-[#eef2f7] font-medium leading-relaxed break-keep">
+            “내가 누구인지 잊은 건 아니겠지? …알았어, 하면 되잖아. 투덜거리게 좀 두지 그래, 자기.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4단 메인 탭 내비게이션 -->
+    <nav class="grid grid-cols-4 mx-5 mb-4 bg-[#12141c] p-1 rounded-xl border border-white/[0.08]" role="tablist">
+      <button type="button" class="main-tab-btn py-2 px-1 text-[11.5px] font-bold rounded-lg text-[#949dab] hover:text-white transition" onclick="switchMainTab('characters', this)">
+        로시 · 루시엘
+      </button>
+      <button type="button" class="main-tab-btn py-2 px-1 text-[11.5px] font-bold rounded-lg text-[#949dab] hover:text-white transition" onclick="switchMainTab('plot', this)">
+        플롯 타임라인
+      </button>
+      <button type="button" class="main-tab-btn active py-2 px-1 text-[11.5px] font-bold rounded-lg bg-[#1d212e] text-accent shadow transition" onclick="switchMainTab('play', this)">
+        명령 시뮬
+      </button>
+      <button type="button" class="main-tab-btn py-2 px-1 text-[11.5px] font-bold rounded-lg text-[#949dab] hover:text-white transition" onclick="switchMainTab('classified', this)">
+        🔒 기밀 기록
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         TAB 1: 캐릭터 프로필 (로시 & 조직 루시엘)
+         ===================================================================== -->
+    <div id="section-characters" class="tab-section px-5 space-y-3">
+      <div class="flex gap-2">
+        <button id="char-btn-rossi" type="button" onclick="selectCharCard('rossi')" class="flex-1 py-2.5 rounded-xl border border-accent bg-accent-soft text-accent text-[12.5px] font-bold transition">
+          로시 (Rossi)
+        </button>
+        <button id="char-btn-luciel" type="button" onclick="selectCharCard('luciel')" class="flex-1 py-2.5 rounded-xl border border-white/[0.08] bg-[#12141c] text-[#949dab] text-[12.5px] font-bold transition">
+          조직 루시엘 (Luciel)
+        </button>
+      </div>
+
+      <div id="char-card-rossi" class="bg-[#12141c] border border-white/[0.08] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10.5px] font-bold text-accent uppercase tracking-wider">BOSS · 28세 · 이탈리아</span>
+            <h3 class="text-[18px] font-bold text-white">로시 (Rossi)</h3>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-accent-soft border border-accent text-accent font-bold">
+            <span class="user-name-target">당신</span> 전용 예외
+          </span>
+        </div>
+        <p class="text-[13px] text-[#d6dce6] leading-relaxed break-keep">
+          은빛 백발과 금빛으로 반짝이는 호박색 눈동자, 고급 검은 정장과 검은 가죽 장갑을 즐겨 착용하는 로시 패밀리의 수장. 타인 앞에서는 냉혹하고 여유로운 지배자이지만, <strong class="text-white user-name-target">당신</strong> 앞에서는 투덜대며 반항하다가도 결국 다 들어주는 유일한 예외를 허용한다.
+        </p>
+
+        <div class="pt-2 border-t border-white/[0.06]">
+          <p class="text-[11px] font-bold text-[#949dab] mb-2">시그니처 버릇 · 습관 터치</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="inspectTrait('gloves')" class="py-2 px-2 rounded-lg bg-[#1a1d28] hover:border-accent border border-white/[0.08] text-[11px] font-semibold text-white transition">
+              🧤 장갑 고쳐 끼기
+            </button>
+            <button type="button" onclick="inspectTrait('coffee')" class="py-2 px-2 rounded-lg bg-[#1a1d28] hover:border-accent border border-white/[0.08] text-[11px] font-semibold text-white transition">
+              ☕ 무설탕 커피
+            </button>
+            <button type="button" onclick="inspectTrait('jealous')" class="py-2 px-2 rounded-lg bg-[#1a1d28] hover:border-accent border border-white/[0.08] text-[11px] font-semibold text-white transition">
+              😒 질투 부정
+            </button>
+          </div>
+          <div id="trait-detail-box" class="mt-2.5 p-3 rounded-xl bg-[#08090d] border border-white/[0.06] text-[12px] text-[#cfd6e2] leading-relaxed break-keep">
+            <strong class="text-accent">[장갑 고쳐 끼기]</strong> 진지해지거나 <span class="user-name-target">당신</span>의 도발에 감정을 추스를 때 검은 가죽 장갑을 고쳐 끼운다.
+          </div>
+        </div>
+      </div>
+
+      <div id="char-card-luciel" class="hidden bg-[#12141c] border border-white/[0.08] rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10.5px] font-bold text-accent uppercase tracking-wider">FACTION · 그림자 조직</span>
+            <h3 class="text-[18px] font-bold text-white">루시엘 (Luciel)</h3>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#1a1d28] border border-white/[0.12] text-[#949dab] font-bold">
+            조직 세력
+          </span>
+        </div>
+        <p class="text-[13px] text-[#d6dce6] leading-relaxed break-keep">
+          이탈리아 이면의 권력 판도를 흔드는 조직 <strong class="text-white">루시엘</strong>. 로시 패밀리와 긴장 관계를 형성하며 밤의 이권과 기밀을 두고 충돌하지만, <strong class="text-accent user-name-target">당신</strong>이 얽히는 순간 로시의 살기와 방어 본능이 극단으로 치닫는 기폭제가 된다.
+        </p>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 2: 플롯 타임라인
+         ===================================================================== -->
+    <div id="section-plot" class="tab-section px-5 space-y-2.5">
+      <div class="plot-card bg-[#12141c] border border-white/[0.08] rounded-2xl overflow-hidden transition" onclick="togglePlot(this, 'calm')">
+        <div class="p-4 flex items-center justify-between cursor-pointer">
+          <div>
+            <span class="text-[10px] font-bold text-accent tracking-wider">ACT 01 · 예외의 시작</span>
+            <h3 class="text-[14.5px] font-bold text-white mt-0.5">세상 모두가 복종하는 보스를 휘두르다</h3>
+          </div>
+          <span class="plot-chevron text-[#949dab] text-xs transition-transform duration-300">▼</span>
+        </div>
+        <div class="plot-body px-4 pb-4 text-[12.5px] text-[#cfd6e2] leading-relaxed break-keep border-t border-white/[0.06] pt-3">
+          회의 중에도 시선을 돌리고, 사소한 심부름에 “내가 누구인지 잊은 건 아니겠지?”라며 으스대면서도 결국 <strong class="text-white user-name-target">당신</strong>의 말을 따르는 로시. 조직원들 모두가 경악하는 ‘유일한 예외’의 일상이 시작된다.
+        </div>
+      </div>
+
+      <div class="plot-card bg-[#12141c] border border-white/[0.08] rounded-2xl overflow-hidden transition" onclick="togglePlot(this, 'calm')">
+        <div class="p-4 flex items-center justify-between cursor-pointer">
+          <div>
+            <span class="text-[10px] font-bold text-accent tracking-wider">ACT 02 · 루시엘의 그림자</span>
+            <h3 class="text-[14.5px] font-bold text-white mt-0.5">수면 위로 드러나는 루시엘의 움직임</h3>
+          </div>
+          <span class="plot-chevron text-[#949dab] text-xs transition-transform duration-300">▼</span>
+        </div>
+        <div class="plot-body px-4 pb-4 text-[12.5px] text-[#cfd6e2] leading-relaxed break-keep border-t border-white/[0.06] pt-3">
+          조직 <strong class="text-white">루시엘</strong>이 로시 패밀리의 판도를 흔들기 시작한다. 로시는 겉으로는 여유롭게 심리전을 펼치면서도 <strong class="text-accent user-name-target">당신</strong>의 식사와 겉옷, 동선만큼은 말없이 세심하게 챙긴다.
+        </div>
+      </div>
+
+      <div class="plot-card bg-[#12141c] border border-white/[0.08] rounded-2xl overflow-hidden transition" onclick="togglePlot(this, 'danger')">
+        <div class="p-4 flex items-center justify-between cursor-pointer">
+          <div>
+            <span class="text-[10px] font-bold text-[#ff7b86] tracking-wider">ACT 03 · 살기 각성</span>
+            <h3 class="text-[14.5px] font-bold text-white mt-0.5">미소가 사라지고 호박색 눈동자가 얼어붙는 밤</h3>
+          </div>
+          <span class="plot-chevron text-[#949dab] text-xs transition-transform duration-300">▼</span>
+        </div>
+        <div class="plot-body px-4 pb-4 text-[12.5px] text-[#cfd6e2] leading-relaxed break-keep border-t border-white/[0.06] pt-3">
+          <strong class="text-white user-name-target">당신</strong>에게 위험이 닥치는 순간 로시의 장난기는 순식간에 사라진다. 망설임 없이 상황을 장악해 지켜낸 뒤, 숨기지 못한 걱정을 잔소리로 쏟아내는 가장 위험하고도 다정한 클라이맥스.
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 3: 인터랙티브 명령 시뮬레이션 (복종도 게이지 + 로시 대화창)
+         ===================================================================== -->
+    <div id="section-play" class="tab-section active px-5 space-y-3">
+      <div class="bg-[#12141c] border border-accent rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10.5px] font-bold text-accent uppercase tracking-wider">BOSS OBEDIENCE &amp; CHAT</span>
+          <span id="sim-mode-badge" class="text-[10.5px] font-bold text-[#949dab]">MODE: CALM</span>
+        </div>
+
+        <!-- 복종도 게이지 바 -->
+        <div class="bg-[#08090d] border border-white/[0.08] rounded-xl p-3 mb-3">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="text-[#949dab] font-semibold">로시 복종도 (OBEDIENCE)</span>
+            <span id="obedience-percent-text" class="text-accent font-extrabold">20%</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#161923] rounded-full overflow-hidden mb-1.5">
+            <div id="obedience-progress-bar" class="h-full bg-accent transition-all duration-300" style="width: 20%;"></div>
+          </div>
+          <div id="obedience-stage-label" class="text-[10.5px] text-[#949dab]">
+            LV.1 · 툴툴대며 반항하지만 마지못해 따르는 중
+          </div>
+          <div id="obedience-max-banner" class="hidden mt-2 pt-2 border-t border-accent/40 flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold text-accent-bright">★ 복종도 100% 달성 · 손등 키스 이벤트 해금</span>
+            <button type="button" onclick="openHandKissModal()" class="px-2.5 py-1 rounded-lg bg-accent text-[#090a0e] text-[10.5px] font-extrabold active:scale-95 transition shrink-0">
+              다시 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 로시 대화창 (지문 + 로시 대사 + 대화 로그) -->
+        <div class="bg-[#08090d] border border-white/[0.08] rounded-xl p-3.5 min-h-[162px] flex flex-col justify-between mb-3">
+          <div>
+            <div class="flex items-center justify-between text-[10px] mb-1.5">
+              <span id="sim-scene-tag" class="text-accent font-bold">로시 · 실시간 대화창</span>
+              <span id="sim-state-tag" class="text-[#949dab]">복종도 +0%</span>
+            </div>
+            <p id="sim-narration" class="text-[12px] text-[#949dab] italic mb-2 leading-relaxed break-keep">
+              * 로시가 검은 가죽 장갑 끝을 만지작거리며 당신을 흘끗 본다.
+            </p>
+            <p id="sim-dialogue" class="text-[14px] font-semibold text-white leading-relaxed break-keep">
+              “내가 누구인지 잊은 건 아니겠지? 그래도 네가 부르면 어쩔 수 없잖아, 자기.”
+            </p>
+          </div>
+          <div id="sim-user-echo" class="text-[11px] text-[#8c95a6] mt-2.5 pt-2 border-t border-white/[0.06] truncate">
+            마지막 말: 아직 말을 걸지 않았음
+          </div>
+        </div>
+
+        <!-- 빠른 명령 & 대화 선택 버튼 -->
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <button type="button" onclick="runCommand('tea')" class="px-3 py-2 rounded-xl bg-[#1a1d28] hover:border-accent border border-white/[0.08] text-[12px] font-semibold text-white text-left transition active:scale-[0.98]">
+            ☕ “차 좀 가져와” <span class="text-accent text-[10.5px]">(+10%)</span>
+          </button>
+          <button type="button" onclick="runCommand('refuse')" class="px-3 py-2 rounded-xl bg-[#1a1d28] hover:border-accent border border-white/[0.08] text-[12px] font-semibold text-white text-left transition active:scale-[0.98]">
+            😏 “싫으면 하지 마” <span class="text-accent text-[10.5px]">(+15%)</span>
+          </button>
+          <button type="button" onclick="runCommand('jealous')" class="px-3 py-2 rounded-xl bg-[#1a1d28] hover:border-accent border border-white/[0.08] text-[12px] font-semibold text-white text-left transition active:scale-[0.98]">
+            😒 “질투하지 마” <span class="text-accent text-[10.5px]">(+12%)</span>
+          </button>
+          <button type="button" onclick="runCommand('crisis')" class="px-3 py-2 rounded-xl bg-[#261116] hover:bg-[#34141c] border border-[#e63946]/60 text-[12px] font-bold text-[#ff7b86] text-left transition active:scale-[0.98]">
+            🚨 “위기 상황 호출” <span class="text-[10.5px]">(+20%)</span>
+          </button>
+        </div>
+
+        <!-- 직접 대화 입력창 -->
+        <div class="flex items-center gap-2">
+          <input
+            id="sim-chat-input"
+            type="text"
+            maxlength="60"
+            placeholder="로시에게 직접 말 걸기 (예: 옆에 앉아)"
+            onkeydown="if(event.key==='Enter') sendChatToRossi()"
+            class="flex-1 bg-[#08090d] border border-white/[0.12] focus:border-accent rounded-xl px-3 py-2.5 text-[12.5px] text-white placeholder-[#5f6778] outline-none transition"
+          />
+          <button
+            type="button"
+            onclick="sendChatToRossi()"
+            class="px-3.5 py-2.5 rounded-xl bg-accent hover:brightness-110 text-[#090a0e] font-extrabold text-[12px] shrink-0 active:scale-95 transition"
+          >
+            전송
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 4: 기밀 기록 (유저 권한 인증 & 해독 진행 게이지 필수)
+         ===================================================================== -->
+    <div id="section-classified" class="tab-section px-5 space-y-3">
+      <!-- 권한 잠금 상태 패널 -->
+      <div id="classified-lock-panel" class="bg-gradient-to-b from-[#181b26] to-[#101218] border border-accent rounded-2xl p-4">
+        <div class="flex items-center justify-between text-[10.5px] font-bold text-accent uppercase tracking-wider mb-2">
+          <span>🔒 CLASSIFIED ARCHIVE LOCKED</span>
+          <span>REQ: <span class="user-name-target">루시엘</span></span>
+        </div>
+
+        <h3 class="text-[16px] font-bold text-white mb-1">유저 권한 승인 및 기밀 해독</h3>
+        <p class="text-[12.5px] text-[#949dab] leading-relaxed break-keep mb-3">
+          이 문서들은 로시 패밀리 최상위 기밀입니다. 인증된 유저 <strong class="text-accent user-name-target">루시엘</strong>의 권한을 승인하고 해독을 완료해야 열람할 수 있습니다.
+        </p>
+
+        <!-- 해독 진행 게이지 -->
+        <div class="bg-[#08090d] border border-white/[0.08] rounded-xl p-3 mb-3">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span id="decrypt-status-label" class="text-[#949dab] font-semibold">권한 대기 중 (0%)</span>
+            <span id="decrypt-percent-text" class="text-accent font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-[#161923] rounded-full overflow-hidden">
+            <div id="decrypt-progress-bar" class="h-full bg-accent transition-all duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <button
+          id="grant-auth-btn"
+          type="button"
+          onclick="startAuthorizationAndDecrypt()"
+          class="w-full py-3 rounded-xl bg-accent hover:brightness-110 text-[#090a0e] font-extrabold text-[13px] tracking-wide shadow-[0_6px_20px_rgba(229,169,60,0.28)] active:scale-[0.98] transition"
+        >
+          🔑 <span class="user-name-target">루시엘</span> 권한 승인 및 기밀 해독 시작
+        </button>
+      </div>
+
+      <!-- 권한 해금 후 열람 가능한 기밀 기록 -->
+      <div id="classified-unlocked-docs" class="hidden space-y-3">
+        <div class="bg-[#12141c] border border-accent rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-accent uppercase tracking-wider">ACCESS GRANTED · EXCEPTION-00</span>
+            <p class="text-[12.5px] text-white font-semibold mt-0.5">
+              권한자 <span class="text-accent user-name-target">루시엘</span> 승인 완료 — 기밀 문서 열람 가능
+            </p>
+          </div>
+          <span class="text-lg">🔓</span>
+        </div>
+
+        <div class="bg-[#12141c] border border-white/[0.08] rounded-2xl p-4 space-y-1.5">
+          <div class="flex justify-between text-[10.5px] text-accent font-bold">
+            <span>기밀 문서 #A-01 · 보스 행동 보고</span>
+            <span>열람 허가됨</span>
+          </div>
+          <p class="text-[13px] text-[#e6ebf2] leading-relaxed break-keep">
+            “로시 보스가 다른 조직원들의 청탁은 단칼에 거절하면서도, <span class="user-name-target text-accent font-semibold">당신</span>과 관련된 사안에는 비공식 지시를 먼저 내린다. 간부들 사이에선 이를 ‘예외 조항’이라 부른다.”
+          </p>
+        </div>
+
+        <div class="bg-[#12141c] border border-white/[0.08] rounded-2xl p-4 space-y-1.5">
+          <div class="flex justify-between text-[10.5px] text-accent font-bold">
+            <span>기밀 문서 #A-02 · 루시엘 동향 &amp; 심야 로그</span>
+            <span>열람 허가됨</span>
+          </div>
+          <p class="text-[13px] text-[#e6ebf2] leading-relaxed break-keep">
+            “조직 루시엘의 움직임으로 살기가 감도는 밤에도 <span class="user-name-target text-accent font-semibold">당신</span>의 목소리가 들리면 로시의 경계 태세가 순식간에 풀린다. 위험을 제압한 뒤엔 늘 겉옷과 간식부터 챙기는 것이 확인되었다.”
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-[10px] text-[#5e6677] mt-8 tracking-[0.16em]">
+      ROSSI FAMILY · AUTHORIZED FOR <span class="user-name-target">루시엘</span>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       복종도 100% 달성 특별 이벤트: 로시의 손등 키스 & 복종 대사 모달
+       ===================================================================== -->
+  <div id="hand-kiss-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md px-5">
+    <div class="w-full max-w-[390px] bg-gradient-to-b from-[#1a1d2a] to-[#0b0d13] border border-accent rounded-3xl p-5 shadow-[0_0_70px_rgba(229,169,60,0.32)] relative">
+      <div class="flex items-center justify-between text-[10px] font-bold tracking-[0.18em] text-accent uppercase mb-3">
+        <span>OBEDIENCE 100% · SPECIAL EVENT</span>
+        <button type="button" onclick="closeHandKissModal()" class="px-2 py-0.5 rounded bg-white/[0.06] text-[#949dab] hover:text-white text-[11px]">
+          닫기 ✕
+        </button>
+      </div>
+
+      <!-- 손등 키스 일러스트 아이콘 -->
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-[#08090d] border border-accent flex items-center justify-center shadow-[0_0_24px_rgba(229,169,60,0.25)]">
+        <svg class="w-8 h-8 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 21s-6.5-4.35-9.2-8.4C.9 9.7 2.4 5.8 5.9 4.8c2-.6 4.1.2 5.4 1.8 1.3-1.6 3.4-2.4 5.4-1.8 3.5 1 5 4.9 3.1 7.8C18.5 16.7 12 21 12 21z" stroke-linejoin="round" />
+          <path d="M8.5 12.5l2.2 2.2 4.8-4.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <h3 class="font-serif-kr text-center text-[19px] font-bold text-white mb-1">
+        완전한 복종 · 손등 위의 입맞춤
+      </h3>
+      <p class="text-center text-[11px] text-accent mb-3.5">
+        로시 패밀리 보스 로시(28세) → <span class="user-name-target font-bold">당신</span>
+      </p>
+
+      <div class="bg-[#08090d] border border-white/[0.08] rounded-2xl p-4 space-y-2.5 mb-4">
+        <p id="kiss-modal-narration" class="text-[12px] text-[#9aa3b4] italic leading-relaxed break-keep">
+          * 로시가 검은 가죽 장갑을 벗어 한쪽에 내려놓더니, 당신의 손을 조심스럽게 감싸 쥐고 고개를 숙여 손등 위에 천천히 입을 맞춘다. 호박색 눈동자가 당신을 올려다보며 은은하게 빛난다.
+        </p>
+        <p id="kiss-modal-dialogue" class="text-[14px] font-semibold text-white leading-relaxed break-keep">
+          “세상 모두가 내 앞에 무릎을 꿇어도, 결국 네 손끝에 길들여지는 건 나뿐이네… 이제 완전히 네 것이야, 자기. 원하는 걸 말해.”
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onclick="closeHandKissModal()"
+        class="w-full py-3 rounded-xl bg-accent hover:brightness-110 text-[#090a0e] font-extrabold text-[13px] tracking-wide active:scale-[0.98] transition"
+      >
+        로시의 복종 받아들이기
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ==========================================================================
+     1. 전역 상태 변수 및 유저 인증 / 오디오 엔진 초기화
+     ========================================================================== */
+  let userName = "당신";
+  let isCrisisMode = false;
+  let isUserAuthorizedForArchive = false;
+  let isDecryptingArchive = false;
+  let heroQuoteIndex = 0;
+  let typingInterval = null;
+  let obedienceScore = 20;
+  let hasTriggeredMaxObedienceKiss = false;
+
+  let audioCtx = null;
+  let bgmEnabled = false;
+  let sfxEnabled = true;
+  let bgmTimer = null;
+  let stepCounter = 0;
+  let rainSource = null;
+  let rainGainNode = null;
+
+  const calmChords = [
+    [130.81, 196.00, 233.08, 293.66],
+    [110.00, 164.81, 220.00, 261.63],
+    [146.83, 220.00, 261.63, 329.63],
+    [123.47, 185.00, 220.00, 293.66]
+  ];
+
+  function initAudioEngine() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function syncUserNameToUI() {
+    document.querySelectorAll('.user-name-target').forEach(el => {
+      el.textContent = userName;
+    });
+    updateHeroQuote();
+    updateDefaultSimulatorText();
+    const stageEl = document.getElementById('obedience-stage-label');
+    if (stageEl) {
+      stageEl.textContent = getObedienceStageText(obedienceScore);
+    }
+  }
+
+  function fillPresetName(preset) {
+    initAudioEngine();
+    playClickSFX();
+    const input = document.getElementById('onboarding-name-input');
+    const errEl = document.getElementById('auth-error-msg');
+    if (input) {
+      input.value = preset;
+      input.focus();
+    }
+    if (errEl) errEl.classList.add('hidden');
+  }
+
+  function completeAuthorization() {
+    initAudioEngine();
+    const input = document.getElementById('onboarding-name-input');
+    const errEl = document.getElementById('auth-error-msg');
+    const rawName = input ? input.value.trim() : "";
+
+    if (rawName.length > 12) {
+      if (errEl) {
+        errEl.textContent = "이름은 최대 12자까지 입력할 수 있습니다.";
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    userName = rawName || "루시엘";
+    if (errEl) errEl.classList.add('hidden');
+
+    syncUserNameToUI();
+    playAuthorizeSFX();
+
+    const gate = document.getElementById('onboarding-gate');
+    const seal = document.getElementById('auth-seal');
+    if (seal) seal.classList.add('scale-110');
+    if (gate) gate.classList.add('gate-unlocked');
+
+    // 인증 완료 시 느와르 라운지 BGM 자동 시작 (이미 켜져 있지 않은 경우)
+    if (!bgmEnabled) {
+      toggleBGM();
+    }
+
+    spawnParticleBurst(window.innerWidth / 2, window.innerHeight / 2, 22);
+  }
+
+  function reopenAuthGate() {
+    initAudioEngine();
+    playClickSFX();
+    const gate = document.getElementById('onboarding-gate');
+    const input = document.getElementById('onboarding-name-input');
+    if (input) input.value = userName;
+    if (gate) {
+      gate.classList.remove('gate-unlocked');
+      gate.style.opacity = '1';
+      gate.style.transform = 'scale(1)';
+      gate.style.pointerEvents = 'auto';
+    }
+  }
+
+  /* ==========================================================================
+     2. 배경음(BGM) & 효과음(SFX) 엔진
+     ========================================================================== */
+  // 살기(위기) 각성 모드: 긴박하고 어두운 느와르 스릴러 사운드스케이프
+  // (피치 벤드 서브베이스 드론 + 레조넌트 필터 스위프 다크 패드 + 스타카토 느와르 오스티나토 + 메탈릭 텐션 히트)
+  const crisisThrillerBars = [
+    {
+      drone: 55.00,      // A1 low sub-bass drone
+      padNotes: [110.00, 130.81, 155.56, 207.65], // Am(b5) / dark diminished tension
+      ostinato: [110.00, 110.00, 155.56, 110.00, 146.83, 155.56, 164.81, 130.81],
+      metallicFreq: 880.0
+    },
+    {
+      drone: 51.91,      // Ab1 dark shift
+      padNotes: [103.83, 123.47, 146.83, 196.00], // Ab dim / noir suspense
+      ostinato: [103.83, 103.83, 146.83, 103.83, 138.59, 146.83, 155.56, 123.47],
+      metallicFreq: 830.61
+    },
+    {
+      drone: 58.27,      // Bb1 urgent rise
+      padNotes: [116.54, 138.59, 164.81, 220.00],
+      ostinato: [116.54, 116.54, 164.81, 116.54, 155.56, 164.81, 174.61, 138.59],
+      metallicFreq: 932.33
+    },
+    {
+      drone: 49.00,      // G1 deep noir abyss
+      padNotes: [98.00, 116.54, 138.59, 185.00],
+      ostinato: [98.00, 98.00, 138.59, 98.00, 130.81, 138.59, 146.83, 116.54],
+      metallicFreq: 783.99
+    }
+  ];
+
+  function triggerCrisisDroneAndPad(bar, now, durationSec) {
+    // 1. 서브베이스 드론 + 미세 피치 벤드(긴박감/압박감)
+    const droneOsc = audioCtx.createOscillator();
+    const droneFilter = audioCtx.createBiquadFilter();
+    const droneGain = audioCtx.createGain();
+
+    droneOsc.type = 'sine';
+    droneOsc.frequency.setValueAtTime(bar.drone, now);
+    droneOsc.frequency.linearRampToValueAtTime(bar.drone * 0.965, now + durationSec * 0.55);
+    droneOsc.frequency.exponentialRampToValueAtTime(bar.drone * 1.02, now + durationSec);
+
+    droneFilter.type = 'lowpass';
+    droneFilter.frequency.setValueAtTime(145, now);
+
+    droneGain.gain.setValueAtTime(0.0001, now);
+    droneGain.gain.linearRampToValueAtTime(0.085, now + 0.14);
+    droneGain.gain.setValueAtTime(0.075, now + durationSec - 0.25);
+    droneGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    droneOsc.connect(droneFilter);
+    droneFilter.connect(droneGain);
+    droneGain.connect(audioCtx.destination);
+    droneOsc.start(now);
+    droneOsc.stop(now + durationSec + 0.04);
+
+    // 2. 다크 마이너/디미니쉬드 패드 + 레조넌트 로우패스 필터 스위프
+    bar.padNotes.forEach((freq, idx) => {
+      const padOsc = audioCtx.createOscillator();
+      const padFilter = audioCtx.createBiquadFilter();
+      const padGain = audioCtx.createGain();
+
+      padOsc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+      padOsc.frequency.setValueAtTime(freq, now);
+      padOsc.detune.setValueAtTime((idx - 1.5) * 9, now);
+
+      padFilter.type = 'lowpass';
+      padFilter.Q.setValueAtTime(5.2, now);
+      padFilter.frequency.setValueAtTime(260, now);
+      padFilter.frequency.exponentialRampToValueAtTime(1280, now + durationSec * 0.55);
+      padFilter.frequency.exponentialRampToValueAtTime(320, now + durationSec);
+
+      padGain.gain.setValueAtTime(0.0001, now);
+      padGain.gain.linearRampToValueAtTime(0.022, now + 0.18);
+      padGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+      padOsc.connect(padFilter);
+      padFilter.connect(padGain);
+      padGain.connect(audioCtx.destination);
+      padOsc.start(now);
+      padOsc.stop(now + durationSec + 0.04);
+    });
+  }
+
+  function triggerCrisisMetallicHit(freq, time, accent = false) {
+    const oscA = audioCtx.createOscillator();
+    const oscB = audioCtx.createOscillator();
+    const hpFilter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    // 비정수 배음 조합으로 차가운 느와르 메탈릭/현 텐션 타격감 생성
+    oscA.type = 'triangle';
+    oscA.frequency.setValueAtTime(freq * 1.414, time);
+    oscA.frequency.exponentialRampToValueAtTime(freq * 0.98, time + 0.22);
+
+    oscB.type = 'sawtooth';
+    oscB.frequency.setValueAtTime(freq * 2.03, time);
+    oscB.frequency.exponentialRampToValueAtTime(freq * 1.35, time + 0.18);
+
+    hpFilter.type = 'bandpass';
+    hpFilter.frequency.setValueAtTime(accent ? 1950 : 1450, time);
+    hpFilter.Q.setValueAtTime(3.6, time);
+
+    const peak = accent ? 0.036 : 0.02;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+
+    oscA.connect(hpFilter);
+    oscB.connect(hpFilter);
+    hpFilter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    oscA.start(time);
+    oscB.start(time);
+    oscA.stop(time + 0.26);
+    oscB.stop(time + 0.26);
+  }
+
+  function playCurrentBgmStep() {
+    if (!bgmEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    if (!isCrisisMode) {
+      // 평상시 느와르 라운지 사운드
+      const chord = calmChords[stepCounter % calmChords.length];
+      chord.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(840, now);
+
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.048 : 0.02, now + idx * 0.07 + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + idx * 0.07);
+        osc.stop(now + 3.3);
+      });
+    } else {
+      // 살기(위기) 각성 모드: 긴박한 느와르 스릴러 오스티나토 + 다크 패드 + 서브 드론 + 메탈릭 히트
+      const bar = crisisThrillerBars[stepCounter % crisisThrillerBars.length];
+      const barDuration = 1.68; // 8스텝 x 0.21s = 긴박한 템포
+      const stepDur = barDuration / bar.ostinato.length;
+
+      triggerCrisisDroneAndPad(bar, now, barDuration);
+
+      bar.ostinato.forEach((noteFreq, i) => {
+        const t = now + i * stepDur;
+        const isAccent = i === 0 || i === 4 || i === 6;
+
+        // 스타카토 느와르 베이스/펄스 오스티나토
+        const bassOsc = audioCtx.createOscillator();
+        const bassFilter = audioCtx.createBiquadFilter();
+        const bassGain = audioCtx.createGain();
+
+        bassOsc.type = i % 2 === 0 ? 'sawtooth' : 'square';
+        bassOsc.frequency.setValueAtTime(noteFreq, t);
+        bassOsc.frequency.exponentialRampToValueAtTime(noteFreq * 0.91, t + stepDur * 0.72);
+
+        bassFilter.type = 'lowpass';
+        bassFilter.frequency.setValueAtTime(isAccent ? 760 : 440, t);
+        bassFilter.Q.setValueAtTime(3.2, t);
+
+        const vol = isAccent ? 0.068 : 0.036;
+        bassGain.gain.setValueAtTime(0.0001, t);
+        bassGain.gain.linearRampToValueAtTime(vol, t + 0.012);
+        bassGain.gain.exponentialRampToValueAtTime(0.0008, t + stepDur * 0.78);
+
+        bassOsc.connect(bassFilter);
+        bassFilter.connect(bassGain);
+        bassGain.connect(audioCtx.destination);
+
+        bassOsc.start(t);
+        bassOsc.stop(t + stepDur * 0.85);
+      });
+
+      // 드문드문 날카롭게 울리는 메탈릭 텐션 히트
+      if (stepCounter % 2 === 0) {
+        triggerCrisisMetallicHit(bar.metallicFreq, now + stepDur * 3, true);
+      } else {
+        triggerCrisisMetallicHit(bar.metallicFreq * 1.122, now + stepDur * 5, false);
+      }
+    }
+
+    stepCounter++;
+  }
+
+  function startRainAmbience() {
+    if (!audioCtx || rainSource) return;
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    rainSource = audioCtx.createBufferSource();
+    rainSource.buffer = buffer;
+    rainSource.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = isCrisisMode ? 1500 : 1120;
+    filter.Q.value = 0.75;
+
+    rainGainNode = audioCtx.createGain();
+    rainGainNode.gain.value = isCrisisMode ? 0.026 : 0.016;
+
+    rainSource.connect(filter);
+    filter.connect(rainGainNode);
+    rainGainNode.connect(audioCtx.destination);
+    rainSource.start();
+  }
+
+  function updateRainForMode() {
+    if (!audioCtx || !rainGainNode) return;
+    rainGainNode.gain.setTargetAtTime(isCrisisMode ? 0.026 : 0.016, audioCtx.currentTime, 0.15);
+  }
+
+  function stopRainAmbience() {
+    if (rainSource) {
+      try { rainSource.stop(); } catch (e) {}
+      rainSource.disconnect();
+      rainSource = null;
+      rainGainNode = null;
+    }
+  }
+
+  function rescheduleBgmLoop() {
+    clearInterval(bgmTimer);
+    if (!bgmEnabled) return;
+    playCurrentBgmStep();
+    const intervalMs = isCrisisMode ? 1680 : 3100;
+    bgmTimer = setInterval(playCurrentBgmStep, intervalMs);
+  }
+
+  function toggleBGM() {
+    initAudioEngine();
+    bgmEnabled = !bgmEnabled;
+    const btn = document.getElementById('bgm-btn');
+    const label = document.getElementById('bgm-label');
+
+    if (bgmEnabled) {
+      btn.classList.add('bgm-playing', 'border-accent');
+      label.textContent = isCrisisMode ? 'CRISIS BGM' : 'BGM ON';
+      startRainAmbience();
+      rescheduleBgmLoop();
+    } else {
+      btn.classList.remove('bgm-playing', 'border-accent');
+      label.textContent = 'BGM OFF';
+      clearInterval(bgmTimer);
+      stopRainAmbience();
+    }
+  }
+
+  function toggleSFX() {
+    initAudioEngine();
+    sfxEnabled = !sfxEnabled;
+    const btn = document.getElementById('sfx-btn');
+    btn.textContent = sfxEnabled ? 'SFX' : 'MUTE';
+    btn.classList.toggle('opacity-50', !sfxEnabled);
+    if (sfxEnabled) playClickSFX();
+  }
+
+  function playClickSFX() {
+    if (!sfxEnabled) return;
+    initAudioEngine();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.exponentialRampToValueAtTime(200, now + 0.045);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  function playAuthorizeSFX() {
+    if (!sfxEnabled) return;
+    initAudioEngine();
+    const now = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      gain.gain.setValueAtTime(0.06, now + i * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.06);
+      osc.stop(now + i * 0.06 + 0.46);
+    });
+  }
+
+  function playCrisisAlertSFX() {
+    if (!sfxEnabled) return;
+    initAudioEngine();
+    const now = audioCtx.currentTime;
+    [0, 0.16].forEach((offset, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(idx === 0 ? 135 : 92, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.28);
+
+      gain.gain.setValueAtTime(0.18, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.3);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.32);
+    });
+  }
+
+  function playDecryptTickSFX(progress) {
+    if (!sfxEnabled) return;
+    initAudioEngine();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(480 + progress * 6, now);
+    gain.gain.setValueAtTime(0.025, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  function playTypeBlipSFX() {
+    if (!sfxEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isCrisisMode ? 240 : 350, now);
+    gain.gain.setValueAtTime(0.015, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  }
+
+  /* ==========================================================================
+     3. 캔버스 시각 효과 (빗방울 + 터치 파티클 + 파동)
+     ========================================================================== */
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  let raindrops = [];
+  let sparks = [];
+  let ripples = [];
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+
+  class Raindrop {
+    constructor(initial = false) {
+      this.reset(initial);
+    }
+    reset(initial = false) {
+      this.x = Math.random() * (canvas.width + 60) - 30;
+      this.y = initial ? Math.random() * canvas.height : -20;
+      this.len = Math.random() * 14 + 8;
+      this.speedY = Math.random() * 6 + 6;
+      this.speedX = -1.3;
+      this.alpha = Math.random() * 0.22 + 0.06;
+    }
+    update() {
+      const mult = isCrisisMode ? 1.55 : 1.0;
+      this.y += this.speedY * mult;
+      this.x += this.speedX * mult;
+      if (this.y > canvas.height + 20 || this.x < -40) {
+        this.reset(false);
+      }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x + this.speedX * 1.8, this.y + this.len);
+      ctx.strokeStyle = isCrisisMode
+        ? `rgba(255, 123, 134, ${this.alpha})`
+        : `rgba(226, 234, 245, ${this.alpha})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  class ParticleSpark {
+    constructor(x, y, hueMode) {
+      this.x = x;
+      this.y = y;
+      this.hueMode = hueMode;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 2.8 + 0.8;
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed - 0.6;
+      this.life = 1.0;
+      this.decay = Math.random() * 0.028 + 0.022;
+      this.size = Math.random() * 2.5 + 1.0;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vy += 0.045;
+      this.life -= this.decay;
+    }
+    draw() {
+      if (this.life <= 0) return;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+      if (this.hueMode === 'crisis') {
+        ctx.fillStyle = `rgba(255, 123, 134, ${this.life})`;
+      } else if (this.hueMode === 'silver') {
+        ctx.fillStyle = `rgba(238, 242, 247, ${this.life})`;
+      } else {
+        ctx.fillStyle = `rgba(255, 211, 122, ${this.life})`;
+      }
+      ctx.fill();
+    }
+  }
+
+  class TouchRipple {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.radius = 4;
+      this.maxRadius = isCrisisMode ? 56 : 44;
+      this.alpha = 0.65;
+    }
+    update() {
+      this.radius += 2.2;
+      this.alpha -= 0.032;
+    }
+    draw() {
+      if (this.alpha <= 0) return;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = isCrisisMode
+        ? `rgba(230, 57, 70, ${this.alpha})`
+        : `rgba(229, 169, 60, ${this.alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  function spawnParticleBurst(clientX, clientY, count = 10) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || x > rect.width) return;
+
+    ripples.push(new TouchRipple(x, y));
+    for (let i = 0; i < count; i++) {
+      const mode = isCrisisMode ? 'crisis' : (i % 3 === 0 ? 'silver' : 'amber');
+      sparks.push(new ParticleSpark(x, y, mode));
+    }
+  }
+
+  window.addEventListener('pointerdown', e => {
+    spawnParticleBurst(e.clientX, e.clientY, 10);
+  });
+
+  function initCanvasFX() {
+    resizeCanvas();
+    raindrops = Array.from({ length: 42 }, () => new Raindrop(true));
+
+    function renderLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      raindrops.forEach(r => { r.update(); r.draw(); });
+
+      sparks = sparks.filter(s => s.life > 0);
+      sparks.forEach(s => { s.update(); s.draw(); });
+
+      ripples = ripples.filter(rp => rp.alpha > 0);
+      ripples.forEach(rp => { rp.update(); rp.draw(); });
+
+      requestAnimationFrame(renderLoop);
+    }
+    renderLoop();
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* ==========================================================================
+     4. 살기(위기) 각성 모드 전환 + 실시간 배경음 전환
+     ========================================================================== */
+  function setCrisisModeState(targetCrisis) {
+    initAudioEngine();
+    isCrisisMode = targetCrisis;
+    document.body.classList.toggle('danger-mode', isCrisisMode);
+
+    const shell = document.getElementById('app-shell');
+    const label = document.getElementById('duality-label');
+    const badge = document.getElementById('card-status-badge');
+    const trackInd = document.getElementById('top-track-indicator');
+    const simBadge = document.getElementById('sim-mode-badge');
+    const bgmLabel = document.getElementById('bgm-label');
+
+    shell.classList.remove('shake-effect');
+    void shell.offsetWidth;
+    shell.classList.add('shake-effect');
+
+    if (isCrisisMode) {
+      playCrisisAlertSFX();
+      label.textContent = "살기 · 위기 각성 모드";
+      badge.textContent = "BLOODLUST OVERDRIVE · 위기 각성";
+      trackInd.textContent = "TRACK: NOIR THRILLER OSTINATO & DRONE";
+      simBadge.textContent = "MODE: CRISIS";
+      if (bgmEnabled) bgmLabel.textContent = "CRISIS BGM";
+      spawnParticleBurst(window.innerWidth / 2, 180, 24);
+    } else {
+      playClickSFX();
+      label.textContent = "평상시 · 여유 모드";
+      badge.textContent = "ROSSI FAMILY BOSS · 28세";
+      trackInd.textContent = "TRACK: NOIR LOUNGE & RAIN";
+      simBadge.textContent = "MODE: CALM";
+      if (bgmEnabled) bgmLabel.textContent = "BGM ON";
+    }
+
+    updateRainForMode();
+    if (bgmEnabled) {
+      rescheduleBgmLoop();
+    }
+
+    heroQuoteIndex = 0;
+    updateHeroQuote();
+  }
+
+  function toggleCrisisMode() {
+    setCrisisModeState(!isCrisisMode);
+  }
+
+  /* ==========================================================================
+     5. 3D 홀로그램 도시에 카드 & 히어로 대사 순환
+     ========================================================================== */
+  const holoCard = document.getElementById('hero-holo-card');
+
+  function applyCardTilt(clientX, clientY) {
+    const rect = holoCard.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const rotX = ((y - rect.height / 2) / (rect.height / 2)) * -6.5;
+    const rotY = ((x - rect.width / 2) / (rect.width / 2)) * 6.5;
+
+    holoCard.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+    holoCard.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+    holoCard.style.transform = `perspective(760px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  }
+
+  holoCard.addEventListener('mousemove', e => applyCardTilt(e.clientX, e.clientY));
+  holoCard.addEventListener('mouseleave', () => {
+    holoCard.style.transform = 'perspective(760px) rotateX(0deg) rotateY(0deg)';
+  });
+  holoCard.addEventListener('touchstart', e => {
+    holoCard.classList.add('touching');
+    if (e.touches[0]) applyCardTilt(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  holoCard.addEventListener('touchmove', e => {
+    if (e.touches[0]) applyCardTilt(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  holoCard.addEventListener('touchend', () => {
+    holoCard.classList.remove('touching');
+    holoCard.style.transform = 'perspective(760px) rotateX(0deg) rotateY(0deg)';
+  });
+
+  const calmQuotes = [
+    { mood: "● 여유로운 미소 (터치해 대사 변경)", line: "“내가 누구인지 잊은 건 아니겠지? …알았어, 하면 되잖아. 투덜거리게 좀 두지 그래, {user}.”" },
+    { mood: "● 능글맞은 장난 · 관심 끌기", line: "“루시엘 건은 잠깐 접어두고, 내 앞에서 그렇게 딴생각하면 섭섭한데, 자기.”" },
+    { mood: "● 무심한 배려 · 시치미 떼기", line: "“설탕 뺀 커피는 내 거고, 네가 좋아할 만한 건 따로 챙겨뒀어. 우연히 남아서 주는 거야.”" }
+  ];
+
+  const crisisQuotes = [
+    { mood: "▲ 살기 각성 · 호박색 눈동자가 차갑게 가라앉음", line: "“웃음기는 이미 지웠어, {user}. 내 사람 건드린 대가가 얼마나 무거운지 지금부터 보여줄게.”" },
+    { mood: "▲ 위기 제압 후 · 숨기지 못한 걱정", line: "“왜 위험한 곳에 혼자 나섰어… 다친 곳은 없나? 심장 떨어지는 줄 알았잖아, 말썽쟁이.”" }
+  ];
+
+  function cycleHeroQuote() {
+    playClickSFX();
+    const list = isCrisisMode ? crisisQuotes : calmQuotes;
+    heroQuoteIndex = (heroQuoteIndex + 1) % list.length;
+    updateHeroQuote();
+  }
+
+  function updateHeroQuote() {
+    const list = isCrisisMode ? crisisQuotes : calmQuotes;
+    const item = list[heroQuoteIndex % list.length];
+    document.getElementById('hero-mood-text').textContent = item.mood;
+    document.getElementById('hero-quote-text').textContent = item.line.replaceAll('{user}', userName);
+  }
+
+  /* ==========================================================================
+     6. 탭 전환, 캐릭터 프로필, 플롯 아코디언, 명령 시뮬레이션
+     ========================================================================== */
+  function switchMainTab(tabId, btn) {
+    playClickSFX();
+    document.querySelectorAll('.main-tab-btn').forEach(b => {
+      b.classList.remove('active', 'bg-[#1d212e]', 'text-accent', 'shadow');
+      b.classList.add('text-[#949dab]');
+    });
+    document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+
+    btn.classList.add('active', 'bg-[#1d212e]', 'text-accent', 'shadow');
+    btn.classList.remove('text-[#949dab]');
+    document.getElementById('section-' + tabId).classList.add('active');
+  }
+
+  function selectCharCard(who) {
+    playClickSFX();
+    const btnRossi = document.getElementById('char-btn-rossi');
+    const btnLuciel = document.getElementById('char-btn-luciel');
+    const cardRossi = document.getElementById('char-card-rossi');
+    const cardLuciel = document.getElementById('char-card-luciel');
+
+    if (who === 'rossi') {
+      btnRossi.className = "flex-1 py-2.5 rounded-xl border border-accent bg-accent-soft text-accent text-[12.5px] font-bold transition";
+      btnLuciel.className = "flex-1 py-2.5 rounded-xl border border-white/[0.08] bg-[#12141c] text-[#949dab] text-[12.5px] font-bold transition";
+      cardRossi.classList.remove('hidden');
+      cardLuciel.classList.add('hidden');
+    } else {
+      btnLuciel.className = "flex-1 py-2.5 rounded-xl border border-accent bg-accent-soft text-accent text-[12.5px] font-bold transition";
+      btnRossi.className = "flex-1 py-2.5 rounded-xl border border-white/[0.08] bg-[#12141c] text-[#949dab] text-[12.5px] font-bold transition";
+      cardLuciel.classList.remove('hidden');
+      cardRossi.classList.add('hidden');
+    }
+  }
+
+  function inspectTrait(key) {
+    playClickSFX();
+    const box = document.getElementById('trait-detail-box');
+    if (key === 'gloves') {
+      box.innerHTML = `<strong class="text-accent">[장갑 고쳐 끼기]</strong> 진지해지거나 <span class="user-name-target">${userName}</span>의 도발에 감정을 추스를 때 검은 가죽 장갑을 고쳐 끼운다.`;
+    } else if (key === 'coffee') {
+      box.innerHTML = `<strong class="text-accent">[무설탕 커피]</strong> 설탕을 넣지 않은 진한 커피를 즐기지만, <span class="user-name-target">${userName}</span>이 식사를 거르면 달콤한 간식부터 챙긴다.`;
+    } else {
+      box.innerHTML = `<strong class="text-accent">[질투 부정]</strong> <span class="user-name-target">${userName}</span> 주변에 사람이 몰리면 대화에 끼어들면서도 절대 질투가 아니라고 능청스럽게 우긴다.`;
+    }
+  }
+
+  function togglePlot(cardEl, soundKind) {
+    if (soundKind === 'danger') {
+      if (!isCrisisMode) setCrisisModeState(true);
+      else playCrisisAlertSFX();
+    } else {
+      playClickSFX();
+    }
+
+    const wasOpen = cardEl.classList.contains('open');
+    document.querySelectorAll('.plot-card').forEach(c => {
+      c.classList.remove('open', 'border-accent');
+      c.classList.add('border-white/[0.08]');
+    });
+
+    if (!wasOpen) {
+      cardEl.classList.add('open', 'border-accent');
+      cardEl.classList.remove('border-white/[0.08]');
+    }
+  }
+
+  const commandData = {
+    tea: {
+      gain: 10,
+      userSay: "“차 좀 가져와.”",
+      scene: "로시 패밀리 응접실",
+      state: "복종도 +10%",
+      narration: "* 로시가 깊은 한숨을 쉬며 자리에서 일어나더니, 결국 차를 챙기러 발걸음을 옮긴다.",
+      dialogue: "“내 부하가 이 광경을 봤다면 전부 기절했겠어. 설탕 빼고 가져오면 되지, {user}?”"
+    },
+    refuse: {
+      gain: 15,
+      userSay: "“싫으면 하지 마.”",
+      scene: "로시 패밀리 집무실",
+      state: "복종도 +15%",
+      narration: "* “싫으면 하지 마.”라는 말에 로시가 잠시 입을 다물고 눈을 가늘게 뜨더니, 이내 성큼 다가온다.",
+      dialogue: "“누가 안 한다고 했나? 기왕 시킨 거 내가 끝까지 해줘야지. 가만히 있어, 말썽쟁이.”"
+    },
+    jealous: {
+      gain: 12,
+      userSay: "“질투하지 마.”",
+      scene: "로시 패밀리 복도",
+      state: "복종도 +12%",
+      narration: "* 로시가 은근슬쩍 {user}의 옆자리를 차지하더니, 딴청을 피우며 능청스럽게 변명한다.",
+      dialogue: "“질투? 내가? 어림없는 소리. 그냥 이쪽 동선이 내 확인이 필요한 구역이라서 온 것뿐이야.”"
+    },
+    crisis: {
+      gain: 20,
+      userSay: "“위기 상황이야, 로시!”",
+      scene: "루시엘 연계 기습 · 위기 발생",
+      state: "복종도 +20% · 살기 각성",
+      narration: "* 루시엘 측의 기습 신호가 울리자 로시의 미소가 사라지고, 호박색 눈동자가 서늘하게 빛나며 BGM이 위기 테마로 전환된다.",
+      dialogue: "“내 시야에서 벗어나지 마, {user}. 감히 내 사람을 건드린 놈들은… 한 명도 살려 보내지 않겠어.”"
+    }
+  };
+
+  function getObedienceStageText(score) {
+    if (score >= 100) return "LV.MAX · 완전히 길들여진 마피아 보스 (무조건 복종)";
+    if (score >= 70) return "LV.4 · 툴툴대면서도 모든 명령을 먼저 따르는 중";
+    if (score >= 45) return "LV.3 · 자존심을 접고 은밀히 챙겨주는 중";
+    if (score >= 25) return "LV.2 · 능글맞게 구시렁거리며 옆을 맴도는 중";
+    return "LV.1 · 툴툴대며 반항하지만 마지못해 따르는 중";
+  }
+
+  function addObedience(delta) {
+    const prevScore = obedienceScore;
+    obedienceScore = Math.max(0, Math.min(100, obedienceScore + delta));
+    const pctEl = document.getElementById('obedience-percent-text');
+    const barEl = document.getElementById('obedience-progress-bar');
+    const stageEl = document.getElementById('obedience-stage-label');
+    const maxBanner = document.getElementById('obedience-max-banner');
+
+    if (pctEl) pctEl.textContent = `${obedienceScore}%`;
+    if (barEl) barEl.style.width = `${obedienceScore}%`;
+    if (stageEl) stageEl.textContent = getObedienceStageText(obedienceScore);
+
+    if (obedienceScore >= 100) {
+      if (maxBanner) maxBanner.classList.remove('hidden');
+      if (prevScore < 100 || !hasTriggeredMaxObedienceKiss) {
+        hasTriggeredMaxObedienceKiss = true;
+        setTimeout(() => {
+          openHandKissModal();
+        }, 420);
+      }
+    }
+  }
+
+  function openHandKissModal() {
+    initAudioEngine();
+    playAuthorizeSFX();
+    const modal = document.getElementById('hand-kiss-modal');
+    const narEl = document.getElementById('kiss-modal-narration');
+    const dialEl = document.getElementById('kiss-modal-dialogue');
+
+    if (narEl) {
+      narEl.textContent = `* 로시가 검은 가죽 장갑을 벗어 내려놓더니, ${userName}의 손을 조심스럽게 감싸 쥐고 고개를 숙여 손등 위에 천천히 입을 맞춘다. 금빛이 감도는 호박색 눈동자가 ${userName}을 올려다보며 다정하게 빛난다.`;
+    }
+    if (dialEl) {
+      dialEl.textContent = `“세상 모두가 내 앞에 무릎을 꿇어도, 결국 ${userName} 손끝에 길들여지는 건 나뿐이네… 이제 완전히 네 것이야, 자기. 다음엔 뭘 시킬까?”`;
+    }
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    spawnParticleBurst(window.innerWidth / 2, window.innerHeight / 2, 26);
+  }
+
+  function closeHandKissModal() {
+    playClickSFX();
+    const modal = document.getElementById('hand-kiss-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function typeRossiDialogue(textToType) {
+    const dialEl = document.getElementById('sim-dialogue');
+    clearInterval(typingInterval);
+    dialEl.textContent = "";
+    dialEl.classList.add('typing-cursor');
+
+    let i = 0;
+    typingInterval = setInterval(() => {
+      dialEl.textContent += textToType.charAt(i);
+      if (i % 3 === 0) playTypeBlipSFX();
+      i++;
+      if (i >= textToType.length) {
+        clearInterval(typingInterval);
+        dialEl.classList.remove('typing-cursor');
+      }
+    }, 22);
+  }
+
+  function updateDefaultSimulatorText() {
+    document.getElementById('sim-dialogue').textContent =
+      `“내가 누구인지 잊은 건 아니겠지? 그래도 네가 부르면 어쩔 수 없잖아, ${userName}.”`;
+  }
+
+  function runCommand(cmdKey) {
+    if (cmdKey === 'crisis') {
+      setCrisisModeState(true);
+    } else {
+      playClickSFX();
+    }
+
+    const item = commandData[cmdKey];
+    if (!item) return;
+
+    addObedience(item.gain);
+    document.getElementById('sim-scene-tag').textContent = item.scene;
+    document.getElementById('sim-state-tag').textContent = `복종도 +${item.gain}%`;
+    document.getElementById('sim-narration').textContent = item.narration.replaceAll('{user}', userName);
+    document.getElementById('sim-user-echo').textContent = `${userName}: ${item.userSay}`;
+
+    typeRossiDialogue(item.dialogue.replaceAll('{user}', userName));
+  }
+
+  function sendChatToRossi() {
+    const input = document.getElementById('sim-chat-input');
+    const rawMsg = input ? input.value.trim() : "";
+    if (!rawMsg) return;
+
+    playClickSFX();
+    addObedience(8);
+
+    let reply = `“그렇게 말하면 내가 못 이기잖아, ${userName}. …치, 알았어. 시키는 대로 할게.”`;
+    let narration = `* 로시가 호박색 눈을 가늘게 뜨고 잠시 생각하더니, 결국 투덜대며 ${userName}의 말에 고개를 끄덕인다.`;
+
+    if (rawMsg.includes('앉아') || rawMsg.includes('옆') || rawMsg.includes('와')) {
+      narration = `* 로시가 여유로운 미소를 지으며 ${userName}의 바로 옆자리에 스르륵 다가와 앉는다.`;
+      reply = `“옆에 앉는 것쯤이야 식은 죽 먹기지. 대신 오늘은 내 옆에서 딴생각하지 마, ${userName}.”`;
+    } else if (rawMsg.includes('루시엘')) {
+      narration = `* 로시가 턱을 괴고 낮은 목소리로 루시엘을 언급하며 ${userName}을 바라본다.`;
+      reply = `“루시엘 쪽 움직임은 내가 다 파악해 뒀어. 넌 신경 끄고 내 옆에만 붙어 있어, ${userName}.”`;
+    } else if (rawMsg.includes('멋있') || rawMsg.includes('좋아') || rawMsg.includes('최고')) {
+      narration = `* 예상치 못한 말에 로시가 순간 말문이 막혀 헛기침을 하더니, 귀 끝을 붉히며 장갑을 고쳐 낀다.`;
+      reply = `“갑자기 무슨… 그런 소리를 그렇게 아무렇지 않게 하면 내가 곤란하잖아, ${userName}.”`;
+    }
+
+    document.getElementById('sim-scene-tag').textContent = "로시 · 실시간 대화창";
+    document.getElementById('sim-state-tag').textContent = "복종도 +8%";
+    document.getElementById('sim-narration').textContent = narration;
+    document.getElementById('sim-user-echo').textContent = `${userName}: “${rawMsg}”`;
+
+    if (input) input.value = "";
+    typeRossiDialogue(reply);
+  }
+
+  /* ==========================================================================
+     7. 기밀 기록 권한 승인 & 해독 게이지 시스템
+     ========================================================================== */
+  function startAuthorizationAndDecrypt() {
+    if (isDecryptingArchive || isUserAuthorizedForArchive) return;
+    initAudioEngine();
+    isDecryptingArchive = true;
+
+    const btn = document.getElementById('grant-auth-btn');
+    const statusLabel = document.getElementById('decrypt-status-label');
+    const percentText = document.getElementById('decrypt-percent-text');
+    const progressBar = document.getElementById('decrypt-progress-bar');
+
+    btn.disabled = true;
+    btn.classList.add('opacity-70');
+    statusLabel.textContent = `${userName} 권한 검증 및 암호 해독 중...`;
+
+    let progress = 0;
+    const timer = setInterval(() => {
+      progress += 5;
+      if (progress > 100) progress = 100;
+
+      progressBar.style.width = `${progress}%`;
+      percentText.textContent = `${progress}%`;
+      playDecryptTickSFX(progress);
+
+      if (progress >= 100) {
+        clearInterval(timer);
+        isDecryptingArchive = false;
+        isUserAuthorizedForArchive = true;
+        playAuthorizeSFX();
+
+        document.getElementById('header-auth-badge').textContent = "UNLOCKED";
+        document.getElementById('classified-lock-panel').classList.add('hidden');
+        document.getElementById('classified-unlocked-docs').classList.remove('hidden');
+        spawnParticleBurst(window.innerWidth / 2, 260, 22);
+      }
+    }, 55);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initCanvasFX();
+    syncUserNameToUI();
+  });
+</script>
+</body>
+</html>
